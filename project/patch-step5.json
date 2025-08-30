@@ -1,0 +1,109 @@
+[
+  { "op": "replace", "path": "/meta/last_updated", "value": "2025-08-29T18:35+03:00" },
+  { "op": "add", "path": "/meta/contract_file_path", "value": "project/cv_builder_contract.json" },
+  { "op": "add", "path": "/architecture/package_name", "value": "voice.ai.advance.cv" },
+  { "op": "add", "path": "/progress", "value": {
+    "current_step": "Step 5 complete (Section UI stubs wired to EditorScreen)",
+    "next_step": "Step 6: In-memory repositories + Hilt DI wiring for end-to-end flow",
+    "upcoming_steps": [
+      "Step 7: Exporter stubs (PDF bytes placeholder + DOCX placeholder)",
+      "Step 8: Templates preview pane + catalog (3 ATS-safe mock templates)",
+      "Step 9: Import flow stub (file picker + parse placeholders)",
+      "Step 10: Smart rewrite placeholder (non-AI local rules)",
+      "Step 11: Room persistence (local save/load CV)"
+    ]
+  }},
+  { "op": "add", "path": "/feature_backlog", "value": {
+    "priority_high": [
+      "Classic CV editor MVP end-to-end (create, edit sections, export PDF placeholder)",
+      "Template switching with live preview (ATS-safe layout only)",
+      "Import old CV (parse placeholders, manual fix-up UI)"
+    ],
+    "priority_medium": [
+      "Cover letter generator (basic rules)",
+      "Application tracker (manual entries)"
+    ],
+    "priority_low": [
+      "Career analytics dashboard (counters/graphs)",
+      "Industry packs (Gulf localized phrases)"
+    ]
+  }},
+  { "op": "replace", "path": "/milestones/0/status", "value": "in_progress" },
+  { "op": "add", "path": "/milestones/0/progress", "value": {
+    "completed_steps": [
+      "Scaffold MVVM folders and empty .kt files",
+      "Hilt + KSP configured and @HiltAndroidApp added",
+      "Domain models defined (CV, Section types, Experience, Education, Skill, Project, ExportFormat)",
+      "Repository interfaces created",
+      "Use-case stubs created",
+      "EditorViewModel skeleton (state + intents + events)",
+      "EditorScreen shell with FAB export + create",
+      "Section UI stubs (Work, Education, Skills) + SectionEditor glue"
+    ],
+    "next_step_proposal": "Implement in-memory repositories and DI bindings to make create/update/export work in-app"
+  }},
+  { "op": "replace", "path": "/task_board/doing", "value": [
+    "Wire EditorScreen to SectionEditor and VM (basic)"
+  ]},
+  { "op": "replace", "path": "/task_board/done", "value": [
+    "Scaffold MVVM + empty files",
+    "Hilt wiring (plugins, deps, Application, Manifest)",
+    "Domain models",
+    "Repo interfaces",
+    "Use-case stubs",
+    "EditorViewModel skeleton",
+    "EditorScreen shell",
+    "Section editors (Work/Education/Skills)"
+  ]},
+  { "op": "add", "path": "/code_refs", "value": {
+    "domain_models": [
+      "app/src/main/java/voice/ai/advance/cv/domain/model/CV.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/model/Section.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/model/Experience.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/model/Education.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/model/Skill.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/model/Project.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/model/ExportFormat.kt"
+    ],
+    "repo_interfaces": [
+      "app/src/main/java/voice/ai/advance/cv/domain/repo/CvRepository.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/repo/TemplateRepository.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/repo/ImportRepository.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/repo/ExportRepository.kt"
+    ],
+    "use_cases": [
+      "app/src/main/java/voice/ai/advance/cv/domain/usecase/CreateCvUseCase.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/usecase/GetCvUseCase.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/usecase/UpdateSectionUseCase.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/usecase/ListTemplatesUseCase.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/usecase/ApplyTemplateUseCase.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/usecase/SmartRewriteUseCase.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/usecase/ImportCvFileUseCase.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/usecase/ExportCvUseCase.kt"
+    ],
+    "editor_vm_ui": [
+      "app/src/main/java/voice/ai/advance/cv/feature/editor/vm/EditorViewModel.kt",
+      "app/src/main/java/voice/ai/advance/cv/feature/editor/vm/EditorUiState.kt",
+      "app/src/main/java/voice/ai/advance/cv/feature/editor/vm/EditorIntents.kt",
+      "app/src/main/java/voice/ai/advance/cv/feature/editor/ui/EditorScreen.kt",
+      "app/src/main/java/voice/ai/advance/cv/feature/editor/ui/sections/WorkExperienceSection.kt",
+      "app/src/main/java/voice/ai/advance/cv/feature/editor/ui/sections/EducationSection.kt",
+      "app/src/main/java/voice/ai/advance/cv/feature/editor/ui/sections/SkillsSection.kt",
+      "app/src/main/java/voice/ai/advance/cv/feature/editor/ui/sections/SectionRenderers.kt"
+    ],
+    "hilt_setup": [
+      "gradle/libs.versions.toml (hilt/ksp plugins + libs)",
+      "app/build.gradle.kts (apply aliases + deps)",
+      "app/src/main/java/voice/ai/advance/cv/app/App.kt (@HiltAndroidApp)",
+      "app/src/main/AndroidManifest.xml (android:name=\".app.VoiceAiApp\")"
+    ]
+  }},
+  { "op": "add", "path": "/acceptance_criteria_status", "value": {
+    "classic_builder": {
+      "user_can_upload_or_import_and_map_sections": "pending",
+      "export_pdf_docx_perf": "pending",
+      "editor_shell_present": "done",
+      "section_editors_basic": "in_progress"
+    }
+  }}
+]

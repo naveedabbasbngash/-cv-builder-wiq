@@ -1,0 +1,570 @@
+{
+  "meta": {
+    "contract_version": "1.2.0",
+    "last_updated": "2025-08-29T18:35+03:00",
+    "owner": "Naveed Abbas",
+    "project_id": "cv-builder-wiq",
+    "timezone": "Asia/Riyadh",
+    "contract_file_path": "project/cv_builder_contract.json"
+  },
+  "vision": {
+    "one_liner": "Ultra-advanced, voice-first AND classic CV builder that tailors resumes to job links and prepares candidates with AI-driven interview coaching.",
+    "pillars": {
+      "voice_first": true,
+      "classic_builder": true,
+      "ats_tailoring": true,
+      "interview_preparation": true
+    },
+    "non_regression": {
+      "must_not_remove": [
+        "classic_builder"
+      ],
+      "must_not_break": [
+        "mvvm_architecture_contract",
+        "one_step_confirm_flow"
+      ]
+    }
+  },
+  "assistant_contract": {
+    "interaction_mode": "one_step_confirm",
+    "require_user_confirmation": true,
+    "step_limit_per_turn": 1,
+    "defaults": {
+      "answer_style": "concise_then_actionable",
+      "ask_before_assumptions": true
+    },
+    "allowed_actions": [
+      "propose_next_single_step",
+      "produce_json_patches_for_this_contract",
+      "generate_interfaces_or_skeletons_on_request"
+    ],
+    "forbidden_actions": [
+      "change_scope_without_diff",
+      "remove_classic_builder",
+      "bypass_user_confirmation"
+    ],
+    "progress_reporting": {
+      "format": "kanban_and_milestone_status_update",
+      "include_next_step_proposal": true
+    }
+  },
+  "architecture": {
+    "pattern": "MVVM",
+    "layers": {
+      "ui": {
+        "tech": [
+          "Jetpack Compose"
+        ],
+        "rules": [
+          "no business logic",
+          "stateless composables",
+          "state via ViewModel only"
+        ]
+      },
+      "viewmodel": {
+        "responsibilities": [
+          "state management",
+          "intent handling",
+          "expose immutable UI state"
+        ],
+        "rules": [
+          "no direct network/db",
+          "call usecases",
+          "CoroutineScope(viewModelScope) only"
+        ]
+      },
+      "domain": {
+        "components": [
+          "UseCases",
+          "Interactors",
+          "Validators"
+        ],
+        "rules": [
+          "pure Kotlin, testable, no Android deps"
+        ]
+      },
+      "data": {
+        "components": [
+          "Repositories",
+          "DataSources (Local/Remote)"
+        ],
+        "rules": [
+          "Room for local",
+          "Retrofit/HTTP/Functions for remote",
+          "no Android context leaks"
+        ]
+      }
+    },
+    "di": {
+      "framework": "Hilt",
+      "rules": [
+        "inject Repos into UseCases, UseCases into VMs",
+        "no service locators"
+      ]
+    },
+    "state": {
+      "ui_state_is_immutable": true,
+      "side_effects": [
+        "exposed via one-shot events (SharedFlow/Channel)"
+      ]
+    },
+    "package_name": "voice.ai.advance.cv"
+  },
+  "platforms": {
+    "android": {
+      "stack": {
+        "min_sdk": 24,
+        "compose_bom": "2025.01.00",
+        "libs": [
+          "androidx.compose.ui",
+          "androidx.compose.material3",
+          "androidx.navigation.compose",
+          "androidx.lifecycle.runtime.ktx",
+          "androidx.activity.compose",
+          "kotlinx.coroutines",
+          "hilt_android",
+          "room_ktx",
+          "work_runtime_ktx",
+          "firebase_bom",
+          "accompanist_permissions"
+        ]
+      }
+    }
+  },
+  "feature_flags": {
+    "voice_intake": {
+      "enabled": true,
+      "modes": [
+        "monologue",
+        "guided_qna"
+      ]
+    },
+    "classic_builder": {
+      "enabled": true,
+      "paths": [
+        "upload_old_cv",
+        "linkedin_import",
+        "manual_sections"
+      ]
+    },
+    "ats_checker": {
+      "enabled": true
+    },
+    "job_link_tailor": {
+      "enabled": true
+    },
+    "interview_coach": {
+      "enabled": true
+    },
+    "cover_letter": {
+      "enabled": true
+    },
+    "application_tracker": {
+      "enabled": true
+    },
+    "analytics": {
+      "enabled": true
+    }
+  },
+  "user_experience_rules": {
+    "entry_mode_choice": [
+      "Voice (Talk it out)",
+      "Classic (Build manually)"
+    ],
+    "fallbacks": {
+      "low_asr_confidence_threshold": 0.85,
+      "action_on_low_confidence": "suggest_switch_to_classic_or_re-record"
+    },
+    "performance_budgets_ms": {
+      "editor_initial_load": 1500,
+      "ats_check": 2000,
+      "job_tailor": 4000,
+      "voice_to_draft_60_90s_clip": 5000
+    }
+  },
+  "product_scope_phase_1": {
+    "languages_supported": [
+      "en"
+    ],
+    "features": [
+      "template_library_ats_safe",
+      "smart_rewrite_action_verbs",
+      "section_customization",
+      "export_pdf_docx_google_docs",
+      "industry_packs_gulf",
+      "ats_optimization_checker",
+      "smart_profile_import_cv_or_linkedin",
+      "mobile_first_builder_ui",
+      "job_link_auto_cv_matching_and_rewrite",
+      "ai_interview_question_generator",
+      "practice_mode_text_and_voice",
+      "interview_readiness_score",
+      "cover_letter_generator",
+      "career_analytics_dashboard",
+      "application_tracker"
+    ]
+  },
+  "flows": {
+    "classic_upload_to_cv": [
+      "onboarding -> upload_cv_or_linkedin_import -> parse_extract -> map_sections -> editor -> export"
+    ],
+    "voice_monologue_to_cv": [
+      "voice_intake.start -> asr_transcribe -> summarize -> entity_extract -> section_map -> draft_cv -> editor"
+    ],
+    "voice_guided_qna_to_cv": [
+      "guided_qna.ask -> user_voice_answer -> asr -> slot_fill -> confirm -> next -> draft_cv -> editor"
+    ],
+    "paste_job_link": [
+      "job_link_tailor -> fetch_jd -> keyword_map -> auto_rewrite -> match_score -> apply_changes"
+    ],
+    "interview_practice": [
+      "interview_coach -> pick_role -> generate_questions -> answer_voice_or_text -> feedback -> readiness_score"
+    ]
+  },
+  "acceptance_criteria": {
+    "classic_builder": [
+      "User can upload old CV (DOCX/PDF) or import LinkedIn and see mapped sections in editor",
+      "Export to PDF & DOCX succeeds for ≤ 3 pages within perf budget"
+    ],
+    "voice_intake": [
+      "Guided mode fills ≥ 95% required fields",
+      "Monologue mode yields complete draft with ≤ 10% essentials missing",
+      "ASR confidence < threshold triggers helpful fallback"
+    ],
+    "ats_tailor": [
+      "Pasting job URL produces keyword diff and a numeric match score (0–100)",
+      "Auto-rewrite provides inline suggestions and change preview"
+    ],
+    "interview_coach": [
+      "At least 20 questions per role (technical + behavioral STAR)",
+      "Readiness score remains stable within ±5% across re-runs"
+    ]
+  },
+  "data_models": {
+    "User": [
+      "id",
+      "email",
+      "name",
+      "country",
+      "created_at",
+      "plan",
+      "two_factor_enabled"
+    ],
+    "CV": [
+      "id",
+      "user_id",
+      "title",
+      "sections",
+      "template_id",
+      "last_ats_score",
+      "versions",
+      "created_at",
+      "updated_at"
+    ],
+    "VoiceTranscript": [
+      "id",
+      "user_id",
+      "mode",
+      "raw_text",
+      "segments",
+      "confidence",
+      "duration_ms",
+      "created_at"
+    ],
+    "SlotExtraction": [
+      "id",
+      "transcript_id",
+      "slots",
+      "missing_slots",
+      "ambiguities",
+      "created_at"
+    ],
+    "JobTailorRun": [
+      "id",
+      "user_id",
+      "cv_id",
+      "job_url",
+      "jd_text_hash",
+      "pre_match",
+      "post_match",
+      "keyword_diffs",
+      "created_at"
+    ],
+    "InterviewSession": [
+      "id",
+      "user_id",
+      "cv_id",
+      "role",
+      "questions",
+      "answers",
+      "readiness_score",
+      "created_at"
+    ],
+    "Application": [
+      "id",
+      "user_id",
+      "company",
+      "role",
+      "job_url",
+      "cv_version_id",
+      "status",
+      "notes",
+      "attachments",
+      "applied_at",
+      "updated_at"
+    ]
+  },
+  "security_privacy": {
+    "voice": [
+      "runtime_mic_permission_prompt",
+      "prefer_on_device_asr_when_available",
+      "ephemeral_cloud_asr_then_auto_delete",
+      "user_can_delete_transcripts_anytime",
+      "no_training_on_user_content"
+    ],
+    "data": [
+      "row_level_security_by_user",
+      "encryption_at_rest",
+      "field_level_masking_for_pii"
+    ]
+  },
+  "telemetry": {
+    "events": [
+      "cv_created",
+      "cv_exported",
+      "upload_import_completed",
+      "voice_record_started",
+      "voice_record_stopped",
+      "transcript_created",
+      "slots_filled",
+      "cv_draft_created_from_voice",
+      "ats_score_calculated",
+      "job_link_tailor_run",
+      "interview_session_completed",
+      "cover_letter_generated",
+      "application_added"
+    ],
+    "targets": {
+      "median_ats_score_after_tailor": ">=75",
+      "median_time_to_draft_voice_s": "<=5",
+      "simple_track_completion_min": "<=4"
+    },
+    "alerts": {
+      "tailor_failure_rate_pct": ">10 triggers_investigation",
+      "asr_confidence_below_threshold_pct": ">20 triggers_asr_tuning"
+    }
+  },
+  "milestones": [
+    {
+      "id": "m1_foundation",
+      "title": "Foundation & CV Editor",
+      "status": "in_progress",
+      "exit_criteria": [
+        "Template library (3+ ATS-safe)",
+        "Section editing & smart rewrite",
+        "PDF/DOCX export"
+      ],
+      "owner": "Naveed",
+      "eta_weeks": 2,
+      "progress": {
+        "completed_steps": [
+          "Scaffold MVVM folders and empty .kt files",
+          "Hilt + KSP configured and @HiltAndroidApp added",
+          "Domain models defined (CV, Section types, Experience, Education, Skill, Project, ExportFormat)",
+          "Repository interfaces created",
+          "Use-case stubs created",
+          "EditorViewModel skeleton (state + intents + events)",
+          "EditorScreen shell with FAB export + create",
+          "Section UI stubs (Work, Education, Skills) + SectionEditor glue"
+        ],
+        "next_step_proposal": "Implement in-memory repositories and DI bindings to make create/update/export work in-app"
+      }
+    },
+    {
+      "id": "m2_voice_qna",
+      "title": "Voice Intake & Guided Q&A",
+      "status": "planned",
+      "exit_criteria": [
+        "Android mic + permissions",
+        "Live transcription with confidence",
+        "Slot filling (title, company, dates, skills, edu)"
+      ],
+      "owner": "Naveed",
+      "eta_weeks": 2
+    },
+    {
+      "id": "m3_ats_tailor",
+      "title": "ATS Checker & Job Link Tailor",
+      "status": "planned",
+      "exit_criteria": [
+        "Paste job URL → JD parsed",
+        "Keyword diff + match score",
+        "Auto rewrite suggestions applied"
+      ],
+      "owner": "Naveed",
+      "eta_weeks": 2
+    },
+    {
+      "id": "m4_interview",
+      "title": "Interview Coach",
+      "status": "planned",
+      "exit_criteria": [
+        "20+ questions/role",
+        "Practice (voice + text)",
+        "Readiness score"
+      ],
+      "owner": "Naveed",
+      "eta_weeks": 2
+    },
+    {
+      "id": "m5_polish_launch",
+      "title": "Polish, Plans & Launch",
+      "status": "planned",
+      "exit_criteria": [
+        "Billing (Free/Pro)",
+        "Voice privacy controls",
+        "Perf budget met"
+      ],
+      "owner": "Naveed",
+      "eta_weeks": 1
+    }
+  ],
+  "task_board": {
+    "todo": [
+      "Decide template set (3 ATS-safe)",
+      "Define SlotFiller rules for dates/titles/skills",
+      "Pick ASR provider fallback"
+    ],
+    "doing": [
+      "Wire EditorScreen to SectionEditor and VM (basic)"
+    ],
+    "done": [
+      "Scaffold MVVM + empty files",
+      "Hilt wiring (plugins, deps, Application, Manifest)",
+      "Domain models",
+      "Repo interfaces",
+      "Use-case stubs",
+      "EditorViewModel skeleton",
+      "EditorScreen shell",
+      "Section editors (Work/Education/Skills)"
+    ]
+  },
+  "definition_of_done": {
+    "feature": [
+      "Unit tests for usecases (>=80% line coverage)",
+      "Instrumentation test for critical flow",
+      "Performance within budgets",
+      "Analytics events emitted",
+      "Docs updated (README + user help)"
+    ],
+    "release": [
+      "Crash-free sessions >= 99.5% over 7 days",
+      "Security checklist passed",
+      "Play Console pre-launch report clean"
+    ]
+  },
+  "risks": [
+    {
+      "id": "r1_asr_accuracy",
+      "risk": "ASR accuracy drops for noisy environment",
+      "trigger": "confidence < 0.85 for >20% sessions",
+      "mitigation": "enable re-record hints; offer classic switch; add noise-suppression tips"
+    },
+    {
+      "id": "r2_jd_parsing",
+      "risk": "Some job sites block scraping or have dynamic content",
+      "trigger": "parse failures >10%",
+      "mitigation": "manual paste fallback; add site-specific adapters incrementally"
+    },
+    {
+      "id": "r3_ats_gaming",
+      "risk": "Users stuff keywords to inflate score",
+      "trigger": "readability score < threshold with high ATS score",
+      "mitigation": "penalize stuffing; surface readability suggestions"
+    }
+  ],
+  "governance": {
+    "change_management": {
+      "process": "propose_json_patch -> user_review -> apply_or_reject",
+      "record_changes_in": "changelog"
+    },
+    "changelog": []
+  },
+  "progress": {
+    "current_step": "Step 5 complete (Section UI stubs wired to EditorScreen)",
+    "next_step": "Step 6: In-memory repositories + Hilt DI wiring for end-to-end flow",
+    "upcoming_steps": [
+      "Step 7: Exporter stubs (PDF bytes placeholder + DOCX placeholder)",
+      "Step 8: Templates preview pane + catalog (3 ATS-safe mock templates)",
+      "Step 9: Import flow stub (file picker + parse placeholders)",
+      "Step 10: Smart rewrite placeholder (non-AI local rules)",
+      "Step 11: Room persistence (local save/load CV)"
+    ]
+  },
+  "feature_backlog": {
+    "priority_high": [
+      "Classic CV editor MVP end-to-end (create, edit sections, export PDF placeholder)",
+      "Template switching with live preview (ATS-safe layout only)",
+      "Import old CV (parse placeholders, manual fix-up UI)"
+    ],
+    "priority_medium": [
+      "Cover letter generator (basic rules)",
+      "Application tracker (manual entries)"
+    ],
+    "priority_low": [
+      "Career analytics dashboard (counters/graphs)",
+      "Industry packs (Gulf localized phrases)"
+    ]
+  },
+  "code_refs": {
+    "domain_models": [
+      "app/src/main/java/voice/ai/advance/cv/domain/model/CV.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/model/Section.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/model/Experience.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/model/Education.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/model/Skill.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/model/Project.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/model/ExportFormat.kt"
+    ],
+    "repo_interfaces": [
+      "app/src/main/java/voice/ai/advance/cv/domain/repo/CvRepository.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/repo/TemplateRepository.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/repo/ImportRepository.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/repo/ExportRepository.kt"
+    ],
+    "use_cases": [
+      "app/src/main/java/voice/ai/advance/cv/domain/usecase/CreateCvUseCase.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/usecase/GetCvUseCase.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/usecase/UpdateSectionUseCase.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/usecase/ListTemplatesUseCase.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/usecase/ApplyTemplateUseCase.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/usecase/SmartRewriteUseCase.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/usecase/ImportCvFileUseCase.kt",
+      "app/src/main/java/voice/ai/advance/cv/domain/usecase/ExportCvUseCase.kt"
+    ],
+    "editor_vm_ui": [
+      "app/src/main/java/voice/ai/advance/cv/feature/editor/vm/EditorViewModel.kt",
+      "app/src/main/java/voice/ai/advance/cv/feature/editor/vm/EditorUiState.kt",
+      "app/src/main/java/voice/ai/advance/cv/feature/editor/vm/EditorIntents.kt",
+      "app/src/main/java/voice/ai/advance/cv/feature/editor/ui/EditorScreen.kt",
+      "app/src/main/java/voice/ai/advance/cv/feature/editor/ui/sections/WorkExperienceSection.kt",
+      "app/src/main/java/voice/ai/advance/cv/feature/editor/ui/sections/EducationSection.kt",
+      "app/src/main/java/voice/ai/advance/cv/feature/editor/ui/sections/SkillsSection.kt",
+      "app/src/main/java/voice/ai/advance/cv/feature/editor/ui/sections/SectionRenderers.kt"
+    ],
+    "hilt_setup": [
+      "gradle/libs.versions.toml (hilt/ksp plugins + libs)",
+      "app/build.gradle.kts (apply aliases + deps)",
+      "app/src/main/java/voice/ai/advance/cv/app/App.kt (@HiltAndroidApp)",
+      "app/src/main/AndroidManifest.xml (android:name=\".app.VoiceAiApp\")"
+    ]
+  },
+  "acceptance_criteria_status": {
+    "classic_builder": {
+      "user_can_upload_or_import_and_map_sections": "pending",
+      "export_pdf_docx_perf": "pending",
+      "editor_shell_present": "done",
+      "section_editors_basic": "in_progress"
+    }
+  }
+}
